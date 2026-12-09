@@ -5,6 +5,7 @@ import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Shield, Lock, Unlock, X } from "lucide-react";
 import { UserActivity } from "@/components/admin/UserActivity";
+import { ActivitySummaryCard, PagesViewed } from "@/components/admin/UserInsights";
 import {
   userControls,
   type Scope,
@@ -182,6 +183,7 @@ export default function UserInspectionPage({
   const accountBlocked = ownBlocked("account");
   const wallet = detail?.wallet.data;
   const trading = detail?.trading.data;
+  const insights = detail?.insights ?? { available: false };
   return (
     <div className="space-y-6">
       <Link href={"/admin/users" as any} className="text-sm text-slate-500">
@@ -245,6 +247,7 @@ export default function UserInspectionPage({
               <span>Phone: {user.phone || "—"}</span>
             </div>
           </section>
+          <ActivitySummaryCard insights={insights} />
           <section>
             <div className="flex items-center gap-2 mb-3">
               <Shield size={18} />
@@ -318,7 +321,7 @@ export default function UserInspectionPage({
             </div>
           </section>
           <div className="flex gap-2 flex-wrap border-b pb-3">
-            {["activity", "wallet", "trading", "sessions", "audit"].map((t) => (
+            {["activity", "pages", "wallet", "trading", "sessions", "audit"].map((t) => (
               <button
                 key={t}
                 onClick={() => setTab(t)}
@@ -329,6 +332,7 @@ export default function UserInspectionPage({
             ))}
           </div>
           {tab === "activity" && <UserActivity key={id} userId={id} />}
+          {tab === "pages" && <PagesViewed insights={insights} />}
           {tab === "wallet" &&
             (detail?.wallet.available ? (
               <div className="space-y-5">

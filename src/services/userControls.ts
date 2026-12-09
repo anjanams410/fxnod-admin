@@ -26,6 +26,22 @@ export type Activity = {
   created_at: string;
 };
 export type RecordRow = Record<string, string | number | boolean | null>;
+/** auth-service's UserInsights (Internal in openapi.yaml), relayed by admin-service. */
+export type Insights = {
+  summaries: {
+    summary: string;
+    covered_until: string;
+    author: string;
+    created_at: string;
+  }[];
+  page_views: { path: string; entered_at: string; seconds: number }[];
+  page_time: {
+    path: string;
+    visits: number;
+    seconds: number;
+    last_visit: string;
+  }[];
+};
 export type Inspection = {
   user: UserPublic;
   controls: Restriction[];
@@ -38,6 +54,12 @@ export type Inspection = {
   trading: {
     available: boolean;
     data?: Record<string, RecordRow[]>;
+    error?: string;
+  };
+  /** Absent from an admin-service older than this console. */
+  insights?: {
+    available: boolean;
+    data?: Insights;
     error?: string;
   };
 };
