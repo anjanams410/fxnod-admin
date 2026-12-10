@@ -3,18 +3,21 @@ import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { userControls } from "@/services/userControls";
+import { UserReportExport } from "@/components/admin/UserReportExport";
+import { ACTIVITY_KINDS } from "@/lib/userReportFilters";
 import { activityDateRange, activityDateRangeError } from "@/lib/activityDateRange";
 export default function AdminUsersPage() {
   const [search, setSearch] = useState("");
   const [debounced, setDebounced] = useState("");
   const [state, setState] = useState("all");
+  const [activityKind, setActivityKind] = useState("all");
   const [activeFrom, setActiveFrom] = useState("");
   const [activeTo, setActiveTo] = useState("");
   const [offset, setOffset] = useState(0);
   const dateError = activityDateRangeError(activeFrom, activeTo);
   useEffect(() => {
     const timer = setTimeout(() => {
-      setDebounced(search);
+      setDebounced(search.trim());
       setOffset(0);
     }, 300);
     return () => clearTimeout(timer);
@@ -24,13 +27,15 @@ export default function AdminUsersPage() {
     queryFn: userControls.overview,
     refetchInterval: 30000,
   });
+  const canExport = overview.data?.report_exports === true;
   const query = useQuery({
     enabled: !dateError,
-    queryKey: ["user-directory", debounced, state, activeFrom, activeTo, offset],
+    queryKey: ["user-directory", debounced, state, canExport ? activityKind : "all", activeFrom, activeTo, offset],
     queryFn: () =>
       userControls.directory({
         search: debounced,
         state,
+        activity_kind: canExport ? activityKind : undefined,
         offset,
         ...activityDateRange(activeFrom, activeTo),
       }),
@@ -63,6 +68,17 @@ export default function AdminUsersPage() {
           </div>
         ))}
       </div>
+      {canExport && (
+        <UserReportExport
+          search={debounced}
+          state={state}
+          activityKind={activityKind}
+          activeFrom={activeFrom}
+          activeTo={activeTo}
+          matchingCount={query.data?.total}
+          totalCount={overview.data?.users}
+        />
+      )}
       <section className="rounded-2xl border bg-white overflow-hidden">
         <div className="p-5 flex flex-wrap items-end gap-3 border-b">
           <input
@@ -86,6 +102,16 @@ export default function AdminUsersPage() {
             <option value="restricted">Restricted</option>
             <option value="inactive">Inactive</option>
           </select>
+          {canExport && (
+            <label className="grid gap-1 text-xs font-medium text-slate-500">
+              Activity
+              <select aria-label="Activity type" value={activityKind}
+                onChange={(e) => { setActivityKind(e.target.value); setOffset(0); }}
+                className="border rounded-xl p-3 h-[50px] text-sm text-slate-800">
+                {ACTIVITY_KINDS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+              </select>
+            </label>
+          )}
           <fieldset className="flex flex-wrap items-end gap-2">
             <legend className="sr-only">Filter by active date</legend>
             <label className="grid gap-1 text-xs font-medium text-slate-500">

@@ -78,6 +78,7 @@ export const userControls = {
     offset: number;
     active_since?: string;
     active_until?: string;
+    activity_kind?: string;
   }) =>
     (
       await api.get<{
@@ -92,6 +93,7 @@ export const userControls = {
         inactive: number;
         restricted: number;
         activity: number;
+        report_exports?: boolean;
       }>("/api/v1/admin/users/overview")
     ).data,
   inspect: async (id: string, wallet_offset = 0, trading_offset = 0) =>
