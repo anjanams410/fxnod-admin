@@ -2,9 +2,19 @@ import { api } from "./api";
 export type Entity = "tools" | "tiers" | "offers" | "coupons";
 export type Row = Record<string, unknown>;
 export type AdminCatalog = Record<Entity, Row[]>;
+export interface CommerceSettings {
+  plans_enabled: boolean;
+  updated_at: string | null;
+}
 const root = "/api/v1/admin/commerce";
 export const commerceApi = {
   catalog: () => api.get<AdminCatalog>(`${root}/catalog`).then((r) => r.data),
+  settings: () =>
+    api.get<CommerceSettings>(`${root}/settings`).then((r) => r.data),
+  setPlansEnabled: (plans_enabled: boolean) =>
+    api
+      .put<CommerceSettings>(`${root}/settings`, { plans_enabled })
+      .then((r) => r.data),
   save: (entity: Entity, row: Row) =>
     api.put<Row>(`${root}/${entity}`, row).then((r) => r.data),
   orders: (offset = 0) =>

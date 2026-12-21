@@ -16,6 +16,7 @@ import {
   type Entity,
   type Row,
 } from "@/services/commerceApi";
+import { PlansSwitch } from "@/components/admin/PlansSwitch";
 import { CommerceEditor, defaults } from "@/components/admin/CommerceEditor";
 
 type Tab = Entity | "orders" | "audit";
@@ -130,6 +131,7 @@ export default function CommercePage() {
           </button>
         )}
       </div>
+      <PlansSwitch />
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         {[
           {
